@@ -9,19 +9,104 @@
     a {
       text-decoration: none;
     }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 20px 40px;
+      box-sizing: border-box;
+    }
+
+    .jelly-area {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
+      padding-right: 16px;
+      margin: 22px 0 14px;
+    }
+
+    .bubble {
+      position: relative;
+      background: #fff;
+      color: #333;
+      font: 600 15px/1 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: .05em;
+      padding: 11px 16px;
+      border-radius: 14px;
+      white-space: nowrap;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .28));
+      pointer-events: none;
+      user-select: none;
+      animation: bubbleFloat 1.8s ease-in-out infinite;
+    }
+
+    .bubble::after {
+      content: '';
+      position: absolute;
+      right: -9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border: 9px solid transparent;
+      border-left-color: #fff;
+      border-right-width: 0;
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-5px) rotate(-1.5deg); }
+    }
+
+    .jelly {
+      display: block;
+      width: min(48vw, 200px);
+      height: auto;
+      border-radius: 16px;
+      box-shadow:
+        0 14px 30px -12px rgba(0, 0, 0, .35),
+        0 0 0 1px rgba(0, 0, 0, .06) inset;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      will-change: transform;
+      transform-origin: center center;
+    }
   </style>
 </head>
 
 <body>
-  <h2 style="margin-left: 5px; margin-top: 5px;">文件列表：</h2>
-  <a href="#" onclick="downloadWithPassword('gt.zip')" style="margin-left: 35px;text-decoration: none;">鬼图.zip</a>
-  <br>
-  <a href="#" onclick="downloadWithPassword('gt-2.zip')"
-    style="margin-left: 35px; text-decoration: none;">鬼图-2.zip</a>
-  <a href="#" onclick="downloadWithPassword('chybee.jpg')"
-    style="margin-left: 35px; text-decoration: none;">长号宇蜂神.jpg</a>
-  <p style="color: rgb(96, 96, 96);font-size: small;">网盘UI跟其他的功能来不及写了，先这样吧 :)</p>
-  <p style="color: rgb(96, 96, 96);font-size: small;">如果需要下载图片，请在点击链接并输入密码后，在打开的图片上长按或者右键点击，选择另存为保存到本地。</p>
+  <div class="page">
+    <h2 style="margin-left: 5px; margin-top: 5px;">文件列表：</h2>
+    <a href="#" onclick="downloadWithPassword('gt.zip')" style="margin-left: 35px;text-decoration: none;">鬼图.zip</a>
+    <br>
+    <a href="#" onclick="downloadWithPassword('gt-2.zip')"
+      style="margin-left: 35px; text-decoration: none;">鬼图-2.zip</a>
+    <a href="#" onclick="downloadWithPassword('chybee.jpg')"
+      style="margin-left: 35px; text-decoration: none;">长号宇蜂神.jpg</a>
+    <a href="#" onclick="downloadWithPassword('gt3.zip')"
+      style="margin-left: 35px; text-decoration: none;">鬼图-3.zip</a>
+    <a href="#" onclick="downloadWithPassword('nb.zip')"
+      style="margin-left: 35px; text-decoration: none;">神图.zip</a>
+    <a href="#" onclick="downloadWithPassword('nom.zip')"
+      style="margin-left: 35px; text-decoration: none;">正常.zip</a>
+
+
+    <p style="color: rgb(96, 96, 96);font-size: small;">网盘UI跟其他的功能来不及写了，先这样吧 :)</p>
+    <p style="color: rgb(96, 96, 96);font-size: small;">如果需要下载图片，请在点击链接并输入密码后，在打开的图片上长按或者右键点击，选择另存为保存到本地。</p>
+
+    <div class="jelly-area">
+      <div class="bubble">点我</div>
+      <img class="jelly" id="jelly" src="https://picsum.photos/400/400" alt="点击我，感受 Q 弹" tabindex="0">
+    </div>
+  </div>
+
+  <audio id="jellyAudio" src="/files/duck.mp3" preload="auto"></audio>
+
   <script>
     function downloadWithPassword(file) {
       const password = prompt("请输入密码");
@@ -47,6 +132,84 @@
           alert('请求失败，请检查网络连接');
         });
     }
+  </script>
+
+  <script>
+    (function () {
+      const img = document.getElementById('jelly');
+      const audio = document.getElementById('jellyAudio');
+
+      const DURATION = 1100;
+      const FREQ = 3.4;
+      const DAMPING = 5.2;
+      const AMPLITUDE = 0.18;
+      const TILT = 1.5;
+
+      let rafId = null;
+      let startTime = 0;
+
+      function playAudio() {
+        if (!audio) return;
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        } catch (err) {}
+      }
+
+      function frame(now) {
+        const t = (now - startTime) / 1000;
+
+        if (t >= DURATION / 1000) {
+          img.style.transform = 'translateZ(0)';
+          rafId = null;
+          return;
+        }
+
+        const decay = Math.exp(-DAMPING * t);
+        const wave = Math.cos(2 * Math.PI * FREQ * t);
+        const s = decay * wave;
+
+        const sx = 1 + AMPLITUDE * s;
+        const sy = 1 - AMPLITUDE * s;
+        const rot = TILT * s;
+
+        img.style.transform =
+          `translateZ(0) rotate(${rot.toFixed(3)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function play(px = 0.5, py = 0.5) {
+        img.style.transformOrigin = `${30 + px * 40}% ${30 + py * 40}%`;
+
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        startTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+
+        playAudio();
+      }
+
+      img.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const rect = img.getBoundingClientRect();
+        const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        play(px, py);
+      });
+
+      img.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          play();
+        }
+      });
+
+      img.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
   </script>
 
 </body>
