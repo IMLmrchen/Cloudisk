@@ -1,7 +1,7 @@
 // Vercel Serverless Function for password-protected downloads
 module.exports = (req, res) => {
   const { file, password } = req.query;
-  const correctPassword = 'chy1216tk91';
+  const correctPassword = 'chy15cmdick';
 
   if (!password) {
     res.status(403).send('未提供密码');
