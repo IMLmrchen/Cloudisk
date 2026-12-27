@@ -350,7 +350,7 @@ function readPort(rawPort) {
 }
 
 function startServer() {
-  // 生产环境缺少签名密钥时立即失败，避免带着不安全的临时密钥上线。
+  // 提前初始化签名配置；生产环境未配置独立密钥时会明确提示正在使用兼容密钥。
   getSigningSecret();
 
   const port = readPort(process.env.PORT);

@@ -41,8 +41,8 @@ npm start
 | --- | --- |
 | `PORT` | 监听端口，默认 `3000`。 |
 | `HOST` | 监听地址，默认 `127.0.0.1`；局域网访问可设 `0.0.0.0`。 |
-| `CLOUDISK_TOKEN_SECRET` | 下载令牌的 HMAC 密钥；`NODE_ENV=production` 时必填且至少 32 个字符。缺失时服务启动失败、请求被拒绝。开发环境不填会自动生成本进程随机密钥，重启后旧下载链接失效。 |
-| `NODE_ENV` | 设为 `production` 时启用严格密钥检查。 |
+| `CLOUDISK_TOKEN_SECRET` | 下载令牌的 HMAC 密钥；生产环境建议配置且至少 32 个字符。未配置时生产环境使用由服务端目录映射派生的兼容密钥（API 与 Vercel 中间件一致，开箱可用，但该密钥来自公开仓库，安全性较弱）；开发环境不填会生成本进程随机密钥，重启后旧下载链接失效。 |
+| `NODE_ENV` | 设为 `production` 时启用生产密钥策略（配置了 `CLOUDISK_TOKEN_SECRET` 时优先使用它）。 |
 
 生成生产密钥：
 
@@ -62,7 +62,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 本地 `server.js` 和 Vercel 的 `proxy.js` 都会执行上述 `/files/*` 检查。响应包含 CSP、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`。`/api/files`、页面、错误提示和令牌都不包含密码。静态资源只提供首页、`assets/styles.css` 和 `assets/app.js` 三个显式白名单文件。
 
-安全限制：原项目的密码仍是 `lib/catalog.js` 里的明文映射；本版本没有改密码值。如果作为真实私人网盘长期公开使用，建议迁移到环境变量 / 哈希存储并启用 HTTPS、访问频率控制和备份。
+安全限制：原项目的密码仍是 `lib/catalog.js` 里的明文映射；本版本没有改密码值。未配置 `CLOUDISK_TOKEN_SECRET` 时的兼容密钥也由该目录映射派生，因此只用于保证普通用户直接访问 `/files/*` 时不能绕过下载流程，不能抵御能读取公开源码的攻击者。如果作为真实私人网盘长期公开使用，请配置独立的 `CLOUDISK_TOKEN_SECRET`，进一步迁移到环境变量 / 哈希密码并启用 HTTPS、访问频率控制和备份。
 
 ## 测试
 
@@ -79,7 +79,7 @@ npm test
 - 空 / 错密码、逐文件密码、令牌绑定、过期、篡改和跨文件使用；
 - `HEAD`、`Range`、`416`、中文文件名、公开文件直接预览 / 下载；
 - 直接访问 `/files/*` 被拒绝，只有校验后的下载链接能读完整原文件；
-- Vercel 入口在静态文件前执行令牌检查，缺少生产密钥时 fail closed；
+- Vercel 入口在静态文件前执行令牌检查，生产环境未配置独立密钥时使用目录派生的兼容密钥且仍拒绝无令牌 / 跨文件访问；
 - 静态资源白名单、首页保持极简（无图片 / SVG / 卡片，仅一个按钮）、安全响应头和错误方法。
 
 ### 真实浏览器点击验证
@@ -165,7 +165,7 @@ npm start
 
 - `vercel.json`：`proxy.entrypoint = "proxy.js"`，只拦截 `/files/:path*`；
 - `proxy.js`：静态文件命中前验证 HMAC 令牌；无令牌、过期、篡改、跨文件均拒绝；未知文件和编码路径穿越也不会交给静态目录；
-- 必须在 Vercel 项目环境变量里配置 `CLOUDISK_TOKEN_SECRET`，否则 `NODE_ENV=production` 下下载校验返回 `500`、中间件拒绝放行（fail closed）。
+- 可以不配置额外环境变量直接使用：生产环境缺少 `CLOUDISK_TOKEN_SECRET` 时，下载接口与中间件会使用同一份由服务端目录映射派生的兼容密钥，点击下载可正常工作。建议在 Vercel 项目环境变量里配置独立的 `CLOUDISK_TOKEN_SECRET`（至少 32 个字符）以提升令牌安全性。
 
 `api/download.js` 与 `api/files.js` 是 Vercel 兼容入口；本地和 Vercel 共用 `lib/` 的校验逻辑。`vercel.json` 中间件只在 Vercel 平台生效，本地由 `server.js` 提供同样的保护。GitHub Pages 只能托管静态文件，不能运行 `/api` 或做密码校验；不要把本版本当作纯静态站部署到 GitHub Pages。
 

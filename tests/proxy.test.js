@@ -95,7 +95,7 @@ test('Vercel 入口允许无需密码的彩蛋音效', async (t) => {
   await response.arrayBuffer();
 });
 
-test('Vercel 生产环境缺少签名密钥时拒绝访问受保护文件', async (t) => {
+test('生产环境未配置独立密钥时使用兼容派生密钥，仍拒绝无令牌或跨文件访问', async (t) => {
   const previousSecret = process.env.CLOUDISK_TOKEN_SECRET;
   const previousNodeEnv = process.env.NODE_ENV;
   delete process.env.CLOUDISK_TOKEN_SECRET;
@@ -107,9 +107,23 @@ test('Vercel 生产环境缺少签名密钥时拒绝访问受保护文件', asyn
     else process.env.NODE_ENV = previousNodeEnv;
   });
 
-  t.mock.method(console, 'error', () => {});
-  const response = proxy(request('/files/gt.zip?token=payload.signature'));
-  assert.equal(response.status, 503);
-  assert.equal(response.headers.get('x-middleware-next'), null);
-  assert.match(await response.text(), /尚未完成安全配置/);
+  t.mock.method(console, 'warn', () => {});
+  const denied = proxy(request('/files/gt.zip?token=payload.signature'));
+  assert.equal(denied.status, 403);
+  assert.equal(denied.headers.get('x-middleware-next'), null);
+  await denied.text();
+
+  const token = createDownloadToken('gt.zip', { ttlSeconds: 300 });
+  const allowed = proxy(
+    request(`/files/gt.zip?token=${encodeURIComponent(token)}&download=1`),
+  );
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('x-middleware-next'), '1');
+  await allowed.arrayBuffer();
+
+  const crossFile = proxy(
+    request(`/files/gt-2.zip?token=${encodeURIComponent(token)}&download=1`),
+  );
+  assert.equal(crossFile.status, 403);
+  await crossFile.text();
 });
