@@ -295,6 +295,7 @@ async function stopAppServer(child) {
 
 async function main() {
   const app = await startAppServer();
+  report.baseUrl = app.baseUrl;
   cleanupTasks.push(() => stopAppServer(app.child));
 
   const browserState = await getBrowserInfo();
@@ -545,22 +546,33 @@ async function main() {
     const sourcePath = path.join(FILES_DIR, sourceName);
     const expectedSize = fs.statSync(sourcePath).size;
     const expectedHash = sha256File(sourcePath);
-    const targetPath = path.join(DOWNLOADS, fileName);
+    // 本地 Node 服务使用中文展示名；Vercel 静态文件服务会采用仓库中的 ASCII
+    // 文件名（gt.zip、chybee.jpg）。两种都是浏览器实际给出的下载名。
+    const candidateNames = [...new Set([fileName, sourceName])];
 
     const result = await waitFor(
       () => {
-        if (!fs.existsSync(targetPath)) return null;
-        if (fs.existsSync(`${targetPath}.crdownload`)) return null;
-        const stat = fs.statSync(targetPath);
-        if (stat.size !== expectedSize) return null;
-        if (sha256File(targetPath) !== expectedHash) return null;
-        return { filePath: targetPath, size: stat.size, sha256: expectedHash };
+        for (const candidateName of candidateNames) {
+          const targetPath = path.join(DOWNLOADS, candidateName);
+          if (!fs.existsSync(targetPath)) continue;
+          if (fs.existsSync(`${targetPath}.crdownload`)) continue;
+          const stat = fs.statSync(targetPath);
+          if (stat.size !== expectedSize) continue;
+          if (sha256File(targetPath) !== expectedHash) continue;
+          return {
+            filePath: targetPath,
+            name: candidateName,
+            size: stat.size,
+            sha256: expectedHash,
+          };
+        }
+        return null;
       },
       { label: `下载完成：${fileName}`, timeout, interval: 120 },
     );
 
     report.downloads.push({
-      name: fileName,
+      name: result.name,
       size: result.size,
       sha256: result.sha256,
       matchesSource: true,

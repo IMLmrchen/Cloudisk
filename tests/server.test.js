@@ -42,6 +42,7 @@ test('首页、静态资源和安全响应头', async (t) => {
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(home.headers.get('x-frame-options'), 'DENY');
   assert.match(html, /<title>Cloudisk/);
+  assert.match(html, /<link rel="icon" href="data:,">/);
   assert.match(html, /id="fileList"/);
   assert.match(html, /文件列表：/);
   assert.match(html, /id="duckButton"[^>]*>点我<\/button>/);
