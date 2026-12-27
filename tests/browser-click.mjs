@@ -617,6 +617,7 @@ async function main() {
       privateHints: document.querySelectorAll('.password-hint').length,
       buttons: buttons.length,
       buttonText: buttons[0] ? buttons[0].textContent.trim() : null,
+      audios: document.querySelectorAll('audio').length,
       images: document.images.length,
       svgs: document.querySelectorAll('svg').length,
       sections: document.querySelectorAll('section, article, main').length,
@@ -653,8 +654,9 @@ async function main() {
         !/password|chy15cmdick|zzhnb/i.test(href),
     ),
   );
-  assert.equal(initial.buttons, 1, '页面上只保留一个额外按钮');
-  assert.equal(initial.buttonText, '点我');
+  assert.equal(initial.buttons, 0, '页面不应再有按钮');
+  assert.equal(initial.buttonText, null);
+  assert.equal(initial.audios, 0, '按钮移除后不应再加载音效元素');
   assert.equal(initial.images, 0, '页面不应再有插画或图标图片');
   assert.equal(initial.svgs, 0, '页面不应再使用 SVG 装饰');
   assert.equal(initial.sections, 0, '页面不应再有卡片或营销区块');
@@ -663,26 +665,12 @@ async function main() {
   assert.equal(initial.notes.length, 2);
   assert.deepEqual(initial.externalOrigins, []);
   assert.ok(initial.overflow <= 1, '桌面宽度不应出现横向滚动条');
-  pass('极简首页：白底、七条文字超链接、六个密码提示、仅一个按钮', {
+  pass('极简首页：白底、七条文字超链接、六个密码提示、没有按钮', {
     rows: initial.rows,
     links: initial.links,
     buttons: initial.buttons,
   });
   await screenshot('01-home-desktop');
-
-  await clickSelector('#duckButton');
-  await waitFor(
-    () =>
-      evaluate(
-        "document.getElementById('duckButton').textContent === '嘎！' && !document.getElementById('duckAudio').paused",
-      ),
-    { label: '点击“点我”后播放小鸭音效', timeout: 2000 },
-  );
-  await waitFor(() => evaluate("document.getElementById('duckButton').textContent === '点我'"), {
-    label: '按钮文字恢复',
-    timeout: 2500,
-  });
-  pass('唯一的按钮“点我”：点击后播放原版小鸭音效并自动恢复文字');
 
   clearDownloads();
   const gt = metadataByFile.get('gt.zip');
@@ -793,14 +781,12 @@ async function main() {
     innerWidth,
     rows: document.querySelectorAll('.file-item').length,
     scrollWidth: document.documentElement.scrollWidth,
-    bodyScrollWidth: document.body.scrollWidth,
-    buttonVisible: document.getElementById('duckButton').getBoundingClientRect().height > 0
+    bodyScrollWidth: document.body.scrollWidth
   }))()`);
   assert.equal(mobile.innerWidth, 390);
   assert.equal(mobile.rows, 7);
   assert.ok(mobile.scrollWidth <= 391);
   assert.ok(mobile.bodyScrollWidth <= 391);
-  assert.equal(mobile.buttonVisible, true);
   await evaluate('window.scrollTo(0, 0)');
   await screenshot('04-home-mobile');
 
@@ -822,7 +808,7 @@ async function main() {
     }))()`);
     assert.equal(metrics.innerWidth, width);
     assert.equal(metrics.rows, 7);
-    assert.equal(metrics.buttons, 1);
+    assert.equal(metrics.buttons, 0);
     assert.ok(metrics.scrollWidth <= width + 1, `${width}px 出现横向滚动`);
     responsiveChecks.push({ width, passed: true });
   }

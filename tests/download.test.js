@@ -127,7 +127,11 @@ test('下载令牌会过期、拒绝篡改，并且只属于一个文件', () =>
   assert.equal(verifyDownloadToken(token, 'gt.zip', { now: now + 61_000 }), false);
   assert.equal(verifyDownloadToken(token, 'gt-2.zip', { now }), false);
   assert.equal(verifyDownloadToken(`${token}x`, 'gt.zip', { now }), false);
-  assert.equal(verifyDownloadToken(`${token.slice(0, -1)}A`, 'gt.zip', { now }), false);
+  const replacement = token.endsWith('A') ? 'B' : 'A';
+  assert.equal(
+    verifyDownloadToken(`${token.slice(0, -1)}${replacement}`, 'gt.zip', { now }),
+    false,
+  );
   assert.equal(verifyDownloadToken('not-a-token', 'gt.zip', { now }), false);
   assert.equal(verifyDownloadToken('', 'gt.zip', { now }), false);
 

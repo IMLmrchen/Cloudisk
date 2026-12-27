@@ -56,16 +56,6 @@ h2 {
   color: #176b3a;
 }
 
-.duck-row {
-  margin: 12px 0 0;
-}
-
-#duckButton {
-  padding: 3px 10px;
-  font: inherit;
-  font-size: 14px;
-}
-
 #downloadLauncher {
   position: fixed;
   top: -1000px;

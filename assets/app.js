@@ -5,14 +5,11 @@
     files: [],
     busy: false,
     downloadResetTimer: null,
-    duckResetTimer: null,
   };
 
   const list = document.getElementById('fileList');
   const status = document.getElementById('status');
   const downloadLauncher = document.getElementById('downloadLauncher');
-  const duckButton = document.getElementById('duckButton');
-  const duckAudio = document.getElementById('duckAudio');
 
   function escapeHtml(value) {
     return String(value)
@@ -157,26 +154,6 @@
     }
 
     setStatus(`已开始下载「${file.name}」。`);
-  });
-
-  duckButton.addEventListener('click', () => {
-    clearTimeout(state.duckResetTimer);
-    duckButton.textContent = '嘎！';
-
-    try {
-      duckAudio.pause();
-      duckAudio.currentTime = 0;
-      const playback = duckAudio.play();
-      if (playback && typeof playback.catch === 'function') {
-        playback.catch(() => {});
-      }
-    } catch {
-      // 浏览器不允许自动播放声音时，按钮文字的变化仍然有效。
-    }
-
-    state.duckResetTimer = setTimeout(() => {
-      duckButton.textContent = '点我';
-    }, 700);
   });
 
   loadFiles();

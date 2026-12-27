@@ -45,7 +45,10 @@ test('首页、静态资源和安全响应头', async (t) => {
   assert.match(html, /<link rel="icon" href="data:,">/);
   assert.match(html, /id="fileList"/);
   assert.match(html, /文件列表：/);
-  assert.match(html, /id="duckButton"[^>]*>点我<\/button>/);
+  assert.equal(/<button\b/i.test(html), false, '页面不应再有按钮');
+  assert.equal(html.includes('duckButton'), false);
+  assert.equal(html.includes('duckAudio'), false);
+  assert.equal(html.includes('<audio'), false);
   assert.equal(html.includes('<img'), false, '页面应保持纯文字，不加载装饰图片');
   assert.match(html, /<script src="\/assets\/app\.js" defer><\/script>/);
   assert.equal(html.includes('chy15cmdick'), false);
