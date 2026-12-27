@@ -16,10 +16,6 @@ const STATIC_ROUTES = new Map([
   ['/index.html', { file: 'index.html', type: 'text/html; charset=utf-8' }],
   ['/assets/styles.css', { file: path.join('assets', 'styles.css'), type: 'text/css; charset=utf-8' }],
   ['/assets/app.js', { file: path.join('assets', 'app.js'), type: 'text/javascript; charset=utf-8' }],
-  [
-    '/assets/jelly-cloud.svg',
-    { file: path.join('assets', 'jelly-cloud.svg'), type: 'image/svg+xml; charset=utf-8' },
-  ],
 ]);
 
 const CONTENT_SECURITY_POLICY = [

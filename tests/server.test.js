@@ -43,22 +43,29 @@ test('首页、静态资源和安全响应头', async (t) => {
   assert.equal(home.headers.get('x-frame-options'), 'DENY');
   assert.match(html, /<title>Cloudisk/);
   assert.match(html, /id="fileList"/);
+  assert.match(html, /文件列表：/);
+  assert.match(html, /id="duckButton"[^>]*>点我<\/button>/);
+  assert.equal(html.includes('<img'), false, '页面应保持纯文字，不加载装饰图片');
   assert.match(html, /<script src="\/assets\/app\.js" defer><\/script>/);
   assert.equal(html.includes('chy15cmdick'), false);
 
   const css = await fetch(`${base}/assets/styles.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /^text\/css/);
-  assert.match(await css.text(), /\.library-card/);
+  const cssText = await css.text();
+  assert.match(cssText, /background: #fff/);
+  assert.match(cssText, /#fileList/);
+  assert.equal(cssText.includes('.library-card'), false);
 
   const js = await fetch(`${base}/assets/app.js`);
   assert.equal(js.status, 200);
   assert.match(js.headers.get('content-type'), /^text\/javascript/);
-  assert.match(await js.text(), /data-download-link/);
+  const jsText = await js.text();
+  assert.match(jsText, /window\.prompt/);
+  assert.match(jsText, /\/api\/download/);
 
   const svg = await fetch(`${base}/assets/jelly-cloud.svg`);
-  assert.equal(svg.status, 200);
-  assert.match(svg.headers.get('content-type'), /^image\/svg\+xml/);
+  assert.equal(svg.status, 404, '已移除的装饰插画不应再被提供');
 });
 
 test('/api/files 返回前端所需信息但绝不返回密码', async (t) => {
