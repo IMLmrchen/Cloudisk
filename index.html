@@ -55,8 +55,15 @@
     }
 
     @keyframes bubbleFloat {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50%      { transform: translateY(-5px) rotate(-1.5deg); }
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-5px) rotate(-1.5deg);
+      }
     }
 
     .jelly {
@@ -82,58 +89,43 @@
 <body>
   <div class="page">
     <h2 style="margin-left: 5px; margin-top: 5px;">文件列表：</h2>
-    <a href="#" onclick="downloadWithPassword('gt.zip')" style="margin-left: 35px;text-decoration: none;">鬼图.zip</a>
+    <a href="#" onclick="download('gt.zip',true)" style="margin-left: 35px;text-decoration: none;">鬼图.zip</a>
     <br>
-    <a href="#" onclick="downloadWithPassword('gt-2.zip')"
+    <a href="#" onclick="download('gt-2.zip',true)"
       style="margin-left: 35px; text-decoration: none;">鬼图-2.zip</a>
-    <a href="#" onclick="downloadWithPassword('chybee.jpg')"
+    <br>
+    <a href="#" onclick="download('chybee.jpg')"
       style="margin-left: 35px; text-decoration: none;">长号宇蜂神.jpg</a>
     <br>
-    <a href="#" onclick="downloadWithPassword('gt3.zip')"
-      style="margin-left: 35px; text-decoration: none;">鬼图-3.zip</a>
-    <br>
-    <a href="#" onclick="downloadWithPassword('nb.zip')"
-      style="margin-left: 35px; text-decoration: none;">神图.zip</a>
-    <br>
-    <a href="#" onclick="downloadWithPassword('nom.zip')"
-      style="margin-left: 35px; text-decoration: none;">正常.zip</a>
-
+    <a href="#" onclick="download('gt3.zip',true)" style="margin-left: 35px; text-decoration: none;">鬼图-3.zip</a><br>
+    <a href="#" onclick="download('nb.zip',true)" style="margin-left: 35px; text-decoration: none;">神图.zip</a><br>
+    <a href="#" onclick="download('nom.zip',true)" style="margin-left: 35px; text-decoration: none;">正常.zip</a><br>
+    <a href="#" onclick="download('zzhf.zip',true)" style="margin-left: 35px; text-decoration: none;">zzh.zip</a>
 
     <p style="color: rgb(96, 96, 96);font-size: small;">网盘UI跟其他的功能来不及写了，先这样吧 :)</p>
     <p style="color: rgb(96, 96, 96);font-size: small;">如果需要下载图片，请在点击链接并输入密码后，在打开的图片上长按或者右键点击，选择另存为保存到本地。</p>
 
     <div class="jelly-area">
       <div class="bubble">点我</div>
-      <img class="jelly" id="jelly" src="https://pic1.imgdb.cn/i/035991GY0Q8OEYiMmqxcio.jpg" alt="点击我，感受 Q 弹" tabindex="0">
+      <img class="jelly" id="jelly" src="https://picsum.photos/400/400" alt="点击我，感受 Q 弹" tabindex="0">
     </div>
   </div>
 
   <audio id="jellyAudio" src="/files/duck.mp3" preload="auto"></audio>
 
   <script>
-    function downloadWithPassword(file) {
-      const password = prompt("请输入密码");
-      if (!password) return;
-      window.location.href = `/api/download?file=${file}&password=${encodeURIComponent(password)}`;
+    function download(file, pwd) {
+      let url = `/api/download?file=${encodeURIComponent(file)}`;
 
-      fetch(url, { redirect: 'manual' })
-        .then(response => {
-          if (response.status === 302) {
-            const redirectUrl = response.headers.get('Location');
-            if (redirectUrl) {
-              window.location.href = redirectUrl;
-            } else {
-              alert('重定向链接无效，请联系管理员');
-            }
-          } else {
-            return response.text().then(text => {
-              alert(text || '未知错误，请重试');
-            });
-          }
-        })
-        .catch(() => {
-          alert('请求失败，请检查网络连接');
-        });
+      if (pwd === true) {
+        const input = prompt("请输入密码");
+        if (!input) return;
+        url += `&password=${encodeURIComponent(input)}`;
+      } else if (typeof pwd === 'string' && pwd.length > 0) {
+        url += `&password=${encodeURIComponent(pwd)}`;
+      }
+
+      window.location.href = url;
     }
   </script>
 
@@ -158,9 +150,9 @@
           audio.currentTime = 0;
           const p = audio.play();
           if (p && typeof p.catch === 'function') {
-            p.catch(() => {});
+            p.catch(() => { });
           }
-        } catch (err) {}
+        } catch (err) { }
       }
 
       function frame(now) {
