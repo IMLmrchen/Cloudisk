@@ -15,10 +15,10 @@ test('文件目录列出全部真实文件，且不泄露密码', () => {
   const stats = getStats(catalog);
   const serialized = JSON.stringify(catalog);
 
-  assert.equal(catalog.length, 7);
-  assert.equal(stats.fileCount, 7);
-  assert.equal(stats.protectedCount, 6);
-  assert.equal(stats.totalBytes, 267284002);
+  assert.equal(catalog.length, 8);
+  assert.equal(stats.fileCount, 8);
+  assert.equal(stats.protectedCount, 7);
+  assert.equal(stats.totalBytes, 311714918);
   assert.equal(catalog.some((item) => item.file === 'nb-2.zip'), false);
   assert.equal(serialized.includes('password'), false);
   assert.equal(serialized.includes('chy15cmdick'), false);
@@ -47,6 +47,7 @@ test('原作者的密码映射保持不变', () => {
     'nb.zip': 'chy15cmdick',
     'nom.zip': 'chy15cmdick',
     'zzhf.zip': 'zzhnb',
+    '676767.zip': 'chy15cmdick',
     'chybee.jpg': null,
     'duck.mp3': null,
   };

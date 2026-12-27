@@ -80,11 +80,15 @@ test('/api/files 返回前端所需信息但绝不返回密码', async (t) => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(data.ok, true);
-  assert.equal(data.files.length, 7);
-  assert.equal(data.stats.fileCount, 7);
-  assert.equal(data.stats.protectedCount, 6);
+  assert.equal(data.files.length, 8);
+  assert.equal(data.stats.fileCount, 8);
+  assert.equal(data.stats.protectedCount, 7);
   assert.equal(data.files.find((item) => item.file === 'gt.zip').protected, true);
   assert.equal(data.files.find((item) => item.file === 'chybee.jpg').protected, false);
+  const added = data.files.find((item) => item.file === '676767.zip');
+  assert.equal(added.name, '676767.zip');
+  assert.equal(added.protected, true);
+  assert.equal(added.size, 44430916);
   assert.equal(JSON.stringify(data).includes('password'), false);
   assert.equal(JSON.stringify(data).includes('chy15cmdick'), false);
 });
@@ -92,7 +96,7 @@ test('/api/files 返回前端所需信息但绝不返回密码', async (t) => {
 test('直接访问受保护文件会被拒绝，即使知道真实文件名', async (t) => {
   const base = await startTestServer(t);
 
-  for (const fileName of ['gt.zip', 'gt3.zip', 'nb.zip', 'zzhf.zip']) {
+  for (const fileName of ['gt.zip', 'gt3.zip', 'nb.zip', 'zzhf.zip', '676767.zip']) {
     const direct = await fetch(`${base}/files/${fileName}`);
     assert.equal(direct.status, 403, fileName);
     assert.match(await direct.text(), /下载链接无效或已过期/);

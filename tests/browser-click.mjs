@@ -596,7 +596,7 @@ async function main() {
   await waitFor(
     () =>
       evaluate(
-        "document.readyState === 'complete' && document.querySelectorAll('#fileList a[data-file]').length === 7",
+        "document.readyState === 'complete' && document.querySelectorAll('#fileList a[data-file]').length === 8",
       ),
     { label: '文件列表加载完成', timeout: 15000 },
   );
@@ -633,8 +633,8 @@ async function main() {
 
   assert.match(initial.title, /Cloudisk/);
   assert.equal(initial.heading, '文件列表：');
-  assert.equal(initial.rows, 7);
-  assert.equal(initial.links, 7);
+  assert.equal(initial.rows, 8);
+  assert.equal(initial.links, 8);
   assert.deepEqual(initial.names, [
     '鬼图.zip',
     '鬼图-2.zip',
@@ -643,9 +643,10 @@ async function main() {
     '神图.zip',
     '正常.zip',
     'zzh.zip',
+    '676767.zip',
   ]);
   assert.equal(initial.realAnchors, true);
-  assert.equal(initial.privateHints, 6);
+  assert.equal(initial.privateHints, 7);
   assert.ok(
     initial.linkTargets.every(
       (href) =>
@@ -665,7 +666,7 @@ async function main() {
   assert.equal(initial.notes.length, 2);
   assert.deepEqual(initial.externalOrigins, []);
   assert.ok(initial.overflow <= 1, '桌面宽度不应出现横向滚动条');
-  pass('极简首页：白底、七条文字超链接、六个密码提示、没有按钮', {
+  pass('极简首页：白底、八条文字超链接、七个密码提示、没有按钮', {
     rows: initial.rows,
     links: initial.links,
     buttons: initial.buttons,
@@ -721,7 +722,29 @@ async function main() {
   });
   await screenshot('03-download-success');
 
+  const added = metadataByFile.get('676767.zip');
+  assert.equal(added.password, gtPassword);
   clearDownloads();
+  click = await clickSelector('a[data-file="676767.zip"]', {
+    dialog: { accept: true, promptText: gtPassword },
+  });
+  await waitFor(
+    async () => {
+      const text = await statusText();
+      return text.includes('676767.zip') && text.includes('密码正确');
+    },
+    { label: '新文件 676767.zip 的密码通过提示' },
+  );
+  assert.equal(
+    (await waitForDownload(added.name, added.file, 60000)).size,
+    44430916,
+  );
+  pass('新增的「676767.zip」：输入密码后实际下载成功，44,430,916 字节与源文件 SHA-256 一致', {
+    downloaded: added.name,
+    size: 44430916,
+  });
+  clearDownloads();
+
   click = await clickSelector('a[data-file="gt-2.zip"]', {
     dialog: { accept: false },
   });
@@ -772,7 +795,7 @@ async function main() {
   await waitFor(
     () =>
       evaluate(
-        "document.readyState === 'complete' && document.querySelectorAll('.file-item').length === 7 && document.getElementById('status').textContent === ''",
+        "document.readyState === 'complete' && document.querySelectorAll('.file-item').length === 8 && document.getElementById('status').textContent === ''",
       ),
     { label: '移动端刷新后的干净页面', timeout: 12000 },
   );
@@ -784,7 +807,7 @@ async function main() {
     bodyScrollWidth: document.body.scrollWidth
   }))()`);
   assert.equal(mobile.innerWidth, 390);
-  assert.equal(mobile.rows, 7);
+  assert.equal(mobile.rows, 8);
   assert.ok(mobile.scrollWidth <= 391);
   assert.ok(mobile.bodyScrollWidth <= 391);
   await evaluate('window.scrollTo(0, 0)');
@@ -807,7 +830,7 @@ async function main() {
       buttons: document.querySelectorAll('button').length
     }))()`);
     assert.equal(metrics.innerWidth, width);
-    assert.equal(metrics.rows, 7);
+    assert.equal(metrics.rows, 8);
     assert.equal(metrics.buttons, 0);
     assert.ok(metrics.scrollWidth <= width + 1, `${width}px 出现横向滚动`);
     responsiveChecks.push({ width, passed: true });
@@ -818,7 +841,7 @@ async function main() {
 
   assert.equal(report.dialogs.every((dialog) => dialog.expected), true, '出现了未预期的浏览器对话框');
   assert.equal(report.dialogs.every((dialog) => dialog.type === 'prompt'), true, '只应使用原生密码输入框');
-  assert.equal(report.dialogs.length, 6, '应发生六次由点击超链接触发的密码输入');
+  assert.equal(report.dialogs.length, 7, '应发生七次由点击超链接触发的密码输入');
 
   // 两次故意输入错误密码会得到语义正确的 HTTP 403；Chromium 会把非 2xx 的
   // fetch 自动记为资源日志，这是预期行为，不是脚本异常。
