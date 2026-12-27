@@ -7,7 +7,8 @@ const path = require('node:path');
 const downloadHandler = require('./api/download');
 const filesHandler = require('./api/files');
 const { getSigningSecret, verifyDownloadToken } = require('./lib/auth');
-const { FILES_DIR, getEntry, isProtected } = require('./lib/catalog');
+const { getEntry, isProtected } = require('./lib/catalog');
+const { FILES_DIR } = require('./lib/storage');
 
 const ROOT_DIR = __dirname;
 

@@ -18,7 +18,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { FILE_ENTRIES, FILES_DIR } = require('../lib/catalog.js');
+const { FILE_ENTRIES } = require('../lib/catalog.js');
+const { FILES_DIR } = require('../lib/storage.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARTIFACTS = path.join(ROOT, '.test-artifacts');

@@ -118,7 +118,8 @@ Cloudisk/
 │   └── styles.css             # 白底、黑字、蓝色链接、灰色说明的极简样式
 ├── files/                     # 原有全部文件，原样保留
 ├── lib/
-│   ├── catalog.js             # 唯一文件目录与密码映射（仅服务端）
+│   ├── catalog.js             # 唯一文件目录、固定大小元数据与密码映射（纯数据，仅服务端）
+│   ├── storage.js             # 本地文件路径；只被 server.js 和本地测试使用
 │   ├── auth.js                # HMAC 下载令牌签发 / 校验
 │   └── download-service.js    # 与框架无关的下载判定
 ├── server.js                  # 本地 Node HTTP 服务：静态白名单、API、受保护流式下载
@@ -167,6 +168,8 @@ npm start
 - 必须在 Vercel 项目环境变量里配置 `CLOUDISK_TOKEN_SECRET`，否则 `NODE_ENV=production` 下下载校验返回 `500`、中间件拒绝放行（fail closed）。
 
 `api/download.js` 与 `api/files.js` 是 Vercel 兼容入口；本地和 Vercel 共用 `lib/` 的校验逻辑。`vercel.json` 中间件只在 Vercel 平台生效，本地由 `server.js` 提供同样的保护。GitHub Pages 只能托管静态文件，不能运行 `/api` 或做密码校验；不要把本版本当作纯静态站部署到 GitHub Pages。
+
+`lib/catalog.js` 不导入 `fs` 或 `path`，文件大小直接保存在元数据中（本地测试会逐项与 `files/` 的真实大小核对）。这样 Vercel 的函数依赖追踪不会把约 267MB 的 `files/` 打进 `api/*` 和 `proxy.js` 的函数包；实际文件读取只发生在本地 `server.js` 流式下载时，或用静态文件服务承载 `/files/*` 并由 `proxy.js` 做令牌门禁。
 
 ## 许可
 

@@ -6,8 +6,9 @@ const path = require('node:path');
 const test = require('node:test');
 
 const { createDownloadToken, verifyDownloadToken } = require('../lib/auth');
-const { FILES_DIR, getCatalog, getEntry, getStats } = require('../lib/catalog');
+const { getCatalog, getEntry, getStats } = require('../lib/catalog');
 const { evaluateDownload } = require('../lib/download-service');
+const { FILES_DIR } = require('../lib/storage');
 
 test('文件目录列出全部真实文件，且不泄露密码', () => {
   const catalog = getCatalog();
@@ -28,6 +29,14 @@ test('文件目录列出全部真实文件，且不泄露密码', () => {
     assert.equal(item.size, stat.size);
     assert.equal(typeof item.protected, 'boolean');
   }
+});
+
+test('目录元数据不读磁盘，避免 Vercel 函数打包整个大文件目录', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'catalog.js'), 'utf8');
+  assert.equal(source.includes("require('node:fs')"), false);
+  assert.equal(source.includes("require('node:path')"), false);
+  assert.equal(source.includes('statSync'), false);
+  assert.equal(source.includes('FILES_DIR'), false);
 });
 
 test('原作者的密码映射保持不变', () => {

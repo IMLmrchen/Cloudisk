@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const { createServer } = require('../server');
-const { FILES_DIR } = require('../lib/catalog');
+const { FILES_DIR } = require('../lib/storage');
 
 const SECRET = 'cloudisk-test-secret-0123456789abcdef';
 
